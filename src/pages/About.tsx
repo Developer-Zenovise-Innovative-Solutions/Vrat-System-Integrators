@@ -382,11 +382,14 @@ export default function About() {
                   </p>
                 </AnimSection>
 
-                {/* Dynamic Expert Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {/* Dynamic Expert Cards - Auto-centered for any number of experts */}
+                <div className="flex flex-wrap justify-center gap-6">
                   {expertsList.map((expert, idx) => (
-                    <AnimSection key={expert.id || idx}>
-                      <div className="group bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
+                    <AnimSection
+                      key={expert.id || idx}
+                      className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] max-w-[320px] flex"
+                    >
+                      <div className="group bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col w-full h-full hover:-translate-y-1">
                         <div className="relative h-64 overflow-hidden bg-slate-100">
                           <img
                             src={expert.image || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=500&fit=crop&crop=face&auto=format"}

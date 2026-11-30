@@ -3521,25 +3521,24 @@ export default function AdminPagesBuilder() {
                                   </button>
                                 </div>
 
-                                <div className="grid sm:grid-cols-2 gap-2.5">
+                                <div className="grid sm:grid-cols-2 gap-3 items-start">
                                   <div>
-                                    <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-0.5">Photo Image URL</label>
-                                    <input
-                                      type="text"
+                                    <ImageUploader
                                       value={expert.image}
-                                      onChange={(e) => {
+                                      onChange={(url) => {
                                         const list = [...((aboutData.leadership.experts && aboutData.leadership.experts.length > 0) ? aboutData.leadership.experts : (INITIAL_ABOUT_PAGE_DATA.leadership.experts || []))];
-                                        list[idx] = { ...list[idx], image: e.target.value };
+                                        list[idx] = { ...list[idx], image: url };
                                         setAboutData({ ...aboutData, leadership: { ...aboutData.leadership, experts: list } });
                                       }}
-                                      placeholder="https://images.unsplash.com/..."
-                                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-300 font-mono"
+                                      folder="team"
+                                      label="Expert Photo"
+                                      helperText="Upload photo (JPG, PNG, WEBP) or paste URL"
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-0.5">Brief Bio / Credentials</label>
-                                    <input
-                                      type="text"
+                                    <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-1">Brief Bio / Credentials</label>
+                                    <textarea
+                                      rows={3}
                                       value={expert.bio || ""}
                                       onChange={(e) => {
                                         const list = [...((aboutData.leadership.experts && aboutData.leadership.experts.length > 0) ? aboutData.leadership.experts : (INITIAL_ABOUT_PAGE_DATA.leadership.experts || []))];
@@ -3547,7 +3546,7 @@ export default function AdminPagesBuilder() {
                                         setAboutData({ ...aboutData, leadership: { ...aboutData.leadership, experts: list } });
                                       }}
                                       placeholder="Brief background..."
-                                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-300"
+                                      className="w-full px-2.5 py-2 bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-300 resize-none"
                                     />
                                   </div>
                                 </div>
