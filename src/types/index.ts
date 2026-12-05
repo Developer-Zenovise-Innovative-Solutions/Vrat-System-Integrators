@@ -290,6 +290,13 @@ export interface GlobalSettings {
   careersEmail: string;
   phone: string;
   emergencyHotline: string;
+  topBarOperationsText?: string;
+  topBarSupportLabel?: string;
+  topBarSupportLink?: string;
+  topBarDownloadsLabel?: string;
+  topBarDownloadsLink?: string;
+  topBarCareersLabel?: string;
+  topBarCareersLink?: string;
   whatsappNumber: string;
   address: string;
   cityStateZip: string;

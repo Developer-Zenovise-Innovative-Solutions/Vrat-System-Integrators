@@ -12,7 +12,6 @@ import {
   Shield,
   ArrowRight,
   CheckCircle2,
-  Lock,
   ChevronRight,
   AlertCircle
 } from "lucide-react";
@@ -422,9 +421,6 @@ export default function Footer() {
             <span>•</span>
             <Link to="/faq" className="hover:text-slate-300">Terms of Service</Link>
             <span>•</span>
-            <Link to="/admin" className="flex items-center gap-1 text-slate-400 hover:text-blue-400 transition font-semibold">
-              <Lock className="w-3 h-3 text-blue-500" /> Admin CMS Login
-            </Link>
           </div>
         </div>
       </div>

@@ -40,7 +40,7 @@ export default function AdminSettings() {
   const { settings, updateSettings, addLog, resetToDefaults } = useCMS();
   const toast = useToast();
   const [formData, setFormData] = useState(settings);
-  const [activeTab, setActiveTab] = useState<"general" | "locations" | "social" | "smtp" | "database">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "topbar" | "locations" | "social" | "smtp" | "database">("general");
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -224,6 +224,19 @@ export default function AdminSettings() {
         >
           <Building2 className="w-4 h-4" />
           General & Identity
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("topbar")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+            activeTab === "topbar"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
+              : "bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800"
+          }`}
+        >
+          <Phone className="w-4 h-4" />
+          Website Top Bar
         </button>
 
         <button
@@ -459,6 +472,49 @@ export default function AdminSettings() {
             >
               <Save className="w-4 h-4" /> Save General Settings
             </button>
+          </div>
+        </form>
+      )}
+
+      {activeTab === "topbar" && (
+        <form onSubmit={handleSave} className="bg-slate-950 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl space-y-6 text-xs">
+          <div>
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2">Website Top Bar</h3>
+            <p className="text-slate-400 mb-6">These controls update the slim contact bar at the very top of the public website. Edit a value and select Save Top Bar Settings.</p>
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div className="sm:col-span-2">
+                <label className="block text-slate-300 font-semibold mb-1">Operations text</label>
+                <input type="text" value={formData.topBarOperationsText || ""} onChange={(e) => setFormData({ ...formData, topBarOperationsText: e.target.value })} className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white" placeholder="PAN India Operations • Surat (HQ) & Ankleshwar" />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Customer Support link label</label>
+                <input type="text" value={formData.topBarSupportLabel || ""} onChange={(e) => setFormData({ ...formData, topBarSupportLabel: e.target.value })} className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white" placeholder="Customer Support" />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Customer Support link</label>
+                <input type="text" value={formData.topBarSupportLink || ""} onChange={(e) => setFormData({ ...formData, topBarSupportLink: e.target.value })} className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white" placeholder="/support" />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Download Center link label</label>
+                <input type="text" value={formData.topBarDownloadsLabel || ""} onChange={(e) => setFormData({ ...formData, topBarDownloadsLabel: e.target.value })} className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white" placeholder="Download Center" />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Download Center link</label>
+                <input type="text" value={formData.topBarDownloadsLink || ""} onChange={(e) => setFormData({ ...formData, topBarDownloadsLink: e.target.value })} className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white" placeholder="/downloads" />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Careers link label</label>
+                <input type="text" value={formData.topBarCareersLabel || ""} onChange={(e) => setFormData({ ...formData, topBarCareersLabel: e.target.value })} className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white" placeholder="Careers" />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Careers link</label>
+                <input type="text" value={formData.topBarCareersLink || ""} onChange={(e) => setFormData({ ...formData, topBarCareersLink: e.target.value })} className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white" placeholder="/careers" />
+              </div>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-4">The hotline number is edited under General & Identity → Contact Numbers & Corporate Hotlines → 24×7 Emergency Hotline.</p>
+          </div>
+          <div className="flex justify-end border-t border-slate-800 pt-5">
+            <button type="submit" disabled={isSaving} className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold disabled:opacity-50">{isSaving ? "Saving..." : "Save Top Bar Settings"}</button>
           </div>
         </form>
       )}

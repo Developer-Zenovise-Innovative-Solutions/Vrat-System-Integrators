@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logoIcon from "../assets/logo/logo-icon.png";
-import { useAuth } from "../context/AuthContext";
 import { useCMS } from "../context/CMSContext";
+import { useAuth } from "../context/AuthContext";
 import { getWhatsAppUrl } from "../lib/whatsapp";
 import {
   Menu,
@@ -14,7 +14,6 @@ import {
   Camera,
   Cpu,
   Flame,
-  Lock,
   Clock,
   Megaphone,
   PhoneCall,
@@ -65,25 +64,18 @@ export default function Navbar() {
               rel="noreferrer"
               className="text-white hover:text-blue-400 transition font-semibold"
             >
-              {settings.phone}
+            {settings.emergencyHotline || settings.phone}
             </a>
           </span>
           <span className="text-slate-600">|</span>
           <span className="text-slate-400">
-            PAN India Operations • Surat (HQ) & Ankleshwar
+            {settings.topBarOperationsText || "PAN India Operations • Surat (HQ) & Ankleshwar"}
           </span>
         </div>
         <div className="flex items-center gap-4">
-          <Link to="/support" className="hover:text-white transition">Customer Support</Link>
-          <Link to="/downloads" className="hover:text-white transition">Download Center</Link>
-          <Link to="/careers" className="hover:text-white transition">Careers</Link>
-          <Link
-            to="/admin"
-            className="flex items-center gap-1 px-2 py-0.5 rounded bg-blue-600/30 text-blue-300 hover:bg-blue-600 hover:text-white transition font-bold"
-          >
-            <Shield className="w-3 h-3" />
-            {isAuthenticated ? `Admin (${user?.role})` : "Admin Portal"}
-          </Link>
+          {settings.topBarSupportLabel && <Link to={settings.topBarSupportLink || "/support"} className="hover:text-white transition">{settings.topBarSupportLabel}</Link>}
+          {settings.topBarDownloadsLabel && <Link to={settings.topBarDownloadsLink || "/downloads"} className="hover:text-white transition">{settings.topBarDownloadsLabel}</Link>}
+          {settings.topBarCareersLabel && <Link to={settings.topBarCareersLink || "/careers"} className="hover:text-white transition">{settings.topBarCareersLabel}</Link>}
         </div>
       </div>
 
