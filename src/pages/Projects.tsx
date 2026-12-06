@@ -36,7 +36,7 @@ export default function Projects() {
   return (
     <div className="bg-slate-50 min-h-screen">
       {/* Hero */}
-      {hero?.showSection && (
+      {hero && projectsPageData?.sectionVisibility?.hero !== false && (
         <section className="relative py-20 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white overflow-hidden">
           <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:24px_24px]"></div>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

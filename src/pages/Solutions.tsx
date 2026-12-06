@@ -74,7 +74,7 @@ export default function Solutions() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
-                  href="#industries-selector"
+                  href="#solution-details"
                   className="px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-medium rounded-xl transition backdrop-blur-sm border border-white/10"
                 >
                   {hero.secondaryCtaText || "Browse All Industries"}
@@ -85,31 +85,9 @@ export default function Solutions() {
         </section>
       )}
 
-      {/* Industry Tabs Selector */}
-      <section id="industries-selector" className="py-8 bg-white border-b border-slate-200 sticky top-18 z-30 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
-            {solutions.map((sol) => (
-              <button
-                key={sol.id}
-                onClick={() => setActiveSlug(sol.slug)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
-                  activeSlug === sol.slug
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                {ICON_MAP[sol.icon] || <Building2 className="w-4 h-4" />}
-                {sol.title.split("&")[0].trim()}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Main Solution Detail */}
       {activeSolution && (
-        <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="solution-details" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 items-start">
             {/* Left Main Content */}
             <div className="lg:col-span-8 space-y-12">

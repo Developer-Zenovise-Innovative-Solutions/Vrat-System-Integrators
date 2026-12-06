@@ -195,20 +195,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Company Column */}
           <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center gap-3 group">
+            <Link to="/" className="flex min-h-24 items-center gap-3 group">
               <img
                 src={footerData?.company?.logoUrl || settings.footerLogoUrl || settings.logoUrl || logoIcon}
                 alt="VRAT System Integrators Logo"
-                className="w-10 h-10 object-contain drop-shadow group-hover:scale-105 transition-transform"
+                className="w-64 h-24 object-contain object-left drop-shadow group-hover:scale-105 transition-transform"
               />
-              <div>
-                <div className="font-bold text-base text-white tracking-wide">
-                  {footerData?.company?.title || "VRAT"}
-                </div>
-                <div className="text-[10px] tracking-widest uppercase text-blue-400 font-semibold">
-                  {footerData?.company?.subtitle || "System Integrators"}
-                </div>
-              </div>
             </Link>
             <p className="text-slate-400 text-xs leading-relaxed max-w-sm">
               {footerData?.company?.description ||

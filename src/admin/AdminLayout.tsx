@@ -38,7 +38,7 @@ import {
 
 export default function AdminLayout() {
   const { user, logout, changePassword, updateAvatar } = useAuth();
-  const { logs, markNotificationAsRead, markAllNotificationsAsRead } = useCMS();
+  const { logs, markNotificationAsRead, markAllNotificationsAsRead, cloudSettingsSyncStatus, lastCloudSettingsUpdate } = useCMS();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -334,6 +334,15 @@ export default function AdminLayout() {
 
           {/* Right Header Items */}
           <div className="flex items-center gap-3">
+            <div
+              className="hidden lg:flex items-center gap-2 text-[10px] text-slate-400"
+              title={lastCloudSettingsUpdate ? `Last cloud settings save: ${new Date(lastCloudSettingsUpdate).toLocaleString()}` : "Waiting for cloud settings sync"}
+            >
+              <span className={`w-2 h-2 rounded-full ${cloudSettingsSyncStatus === "connected" ? "bg-emerald-400" : cloudSettingsSyncStatus === "connecting" ? "bg-amber-400 animate-pulse" : "bg-rose-400"}`} />
+              <span>{cloudSettingsSyncStatus === "connected" ? "Cloud sync live" : cloudSettingsSyncStatus === "connecting" ? "Connecting" : "Cloud sync offline"}</span>
+              {lastCloudSettingsUpdate && <span>· {new Date(lastCloudSettingsUpdate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
+            </div>
+
             {/* Quick Live Preview */}
             <Link
               to="/"

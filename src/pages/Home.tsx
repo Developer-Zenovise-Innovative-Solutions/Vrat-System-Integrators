@@ -156,7 +156,7 @@ export default function Home() {
               }}
             />
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
+            <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32 text-left">
               <div className="max-w-3xl">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/15 border border-blue-400/25 mb-8 animate-fade-up">
                   <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />

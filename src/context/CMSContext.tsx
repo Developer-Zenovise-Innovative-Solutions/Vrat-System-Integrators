@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import {
   ServiceItem,
   ProductItem,
@@ -59,6 +59,8 @@ import { supabase, isSupabaseConfigured } from "../lib/supabase";
 interface CMSContextType {
   settings: GlobalSettings;
   updateSettings: (settings: Partial<GlobalSettings>) => void;
+  cloudSettingsSyncStatus: "connecting" | "connected" | "disconnected";
+  lastCloudSettingsUpdate: string | null;
 
   services: ServiceItem[];
   addService: (s: Omit<ServiceItem, "id">) => void;
@@ -226,6 +228,8 @@ const mapSettingsFromDB = (row: any, prev: GlobalSettings): GlobalSettings => {
     tagline: row.tagline || prev.tagline,
     websiteUrl: jsonConfig.website || prev.websiteUrl || "https://vratsystems.com/",
     logoUrl: jsonConfig.logo_url || prev.logoUrl || "",
+    headerLogoUrl: jsonConfig.header_logo_url || prev.headerLogoUrl || jsonConfig.logo_url || prev.logoUrl || "",
+    footerLogoUrl: jsonConfig.footer_logo_url || prev.footerLogoUrl || jsonConfig.logo_url || prev.logoUrl || "",
     primaryEmail: row.primary_email || prev.primaryEmail,
     secondaryEmail: jsonConfig.secondary_email || prev.secondaryEmail || "Nimeshpatel.VSI@gmail.com",
     salesEmail: row.sales_email || prev.salesEmail,
@@ -279,6 +283,8 @@ const mapSettingsToDB = (s: GlobalSettings) => ({
   social_links: {
     website: s.websiteUrl || "https://vratsystems.com/",
     logo_url: s.logoUrl || "",
+    header_logo_url: s.headerLogoUrl || "",
+    footer_logo_url: s.footerLogoUrl || "",
     secondary_email: s.secondaryEmail,
     top_bar_operations_text: s.topBarOperationsText,
     top_bar_support_label: s.topBarSupportLabel,
@@ -690,6 +696,11 @@ const mapMediaToDB = (m: MediaItem) => ({
 
 export function CMSProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<GlobalSettings>(() => loadFromStorage("settings", INITIAL_SETTINGS));
+  const [cloudSettingsSyncStatus, setCloudSettingsSyncStatus] = useState<"connecting" | "connected" | "disconnected">(
+    isSupabaseConfigured ? "connecting" : "disconnected"
+  );
+  const [lastCloudSettingsUpdate, setLastCloudSettingsUpdate] = useState<string | null>(null);
+  const cloudSettingsRevision = useRef<string | null>(null);
   const [services, setServices] = useState<ServiceItem[]>(() => loadFromStorage("services", INITIAL_SERVICES));
   const [products, setProducts] = useState<ProductItem[]>(() => loadFromStorage("products", INITIAL_PRODUCTS));
   const [solutions, setSolutions] = useState<IndustrySolution[]>(() => loadFromStorage("solutions", INITIAL_SOLUTIONS));
@@ -748,6 +759,81 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { localStorage.setItem("vrat_cms_seo", JSON.stringify(seoMetadata)); }, [seoMetadata]);
   useEffect(() => { localStorage.setItem("vrat_cms_logs", JSON.stringify(logs)); }, [logs]);
 
+  const applyCloudSettingsRow = useCallback((row: any) => {
+    const revision = row.updated_at || JSON.stringify(row.social_links || {});
+    if (cloudSettingsRevision.current === revision) return;
+    cloudSettingsRevision.current = revision;
+    setSettings((prev) => mapSettingsFromDB(row, prev));
+    setLastCloudSettingsUpdate(row.updated_at || null);
+    const config = (typeof row.social_links === "object" && row.social_links) || {};
+
+    if (config.home_page_data) {
+      setHomePageData((prev) => ({ ...prev, ...config.home_page_data,
+        sectionOrder: config.home_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.home_page_data.sectionVisibility },
+      }));
+    }
+    if (config.about_page_data) {
+      setAboutPageData((prev) => ({ ...prev, ...config.about_page_data,
+        sectionOrder: config.about_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.about_page_data.sectionVisibility },
+      }));
+    }
+    if (config.services_page_data) {
+      setServicesPageData((prev) => ({ ...prev, ...config.services_page_data,
+        sectionOrder: config.services_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.services_page_data.sectionVisibility },
+      }));
+    }
+    if (config.footer_data) setFooterData((prev) => ({ ...prev, ...config.footer_data }));
+    if (config.solutions_page_data) {
+      setSolutionsPageData((prev) => ({ ...prev, ...config.solutions_page_data,
+        sectionOrder: config.solutions_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.solutions_page_data.sectionVisibility },
+      }));
+    }
+    if (config.products_page_data) {
+      setProductsPageData((prev) => ({ ...prev, ...config.products_page_data,
+        sectionOrder: config.products_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.products_page_data.sectionVisibility },
+      }));
+    }
+    if (config.projects_page_data) {
+      setProjectsPageData((prev) => ({ ...prev, ...config.projects_page_data,
+        sectionOrder: config.projects_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.projects_page_data.sectionVisibility },
+      }));
+    }
+    if (config.gallery_page_data) {
+      setGalleryPageData((prev) => ({ ...prev, ...config.gallery_page_data,
+        sectionOrder: config.gallery_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.gallery_page_data.sectionVisibility },
+      }));
+    }
+    if (config.blog_page_data) {
+      setBlogPageData((prev) => ({ ...prev, ...config.blog_page_data,
+        sectionOrder: config.blog_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.blog_page_data.sectionVisibility },
+      }));
+    }
+    if (config.contact_page_data) {
+      setContactPageData((prev) => ({ ...prev, ...config.contact_page_data,
+        sectionOrder: config.contact_page_data.sectionOrder || prev.sectionOrder,
+        sectionVisibility: { ...prev.sectionVisibility, ...config.contact_page_data.sectionVisibility },
+      }));
+    }
+  }, []);
+
+  const refreshCloudSettings = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
+    const { data, error } = await supabase.from("settings").select("*").eq("id", "global_config").maybeSingle();
+    if (error) {
+      setCloudSettingsSyncStatus("disconnected");
+      return;
+    }
+    if (data) applyCloudSettingsRow(data);
+  }, [applyCloudSettingsRow]);
+
   // ============================================================================
   // Central Cloud Synchronization via Supabase (Cross-Device Live Persistence)
   // ============================================================================
@@ -767,83 +853,7 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
       // 2. Global Settings & Official Info
       const { data: dbSettings } = await supabase.from("settings").select("*").eq("id", "global_config").maybeSingle();
       if (dbSettings) {
-        setSettings((prev) => mapSettingsFromDB(dbSettings, prev));
-        const jsonCfg = (typeof dbSettings.social_links === "object" && dbSettings.social_links) || {};
-        if (jsonCfg.home_page_data) {
-          setHomePageData((prev) => ({
-            ...prev,
-            ...jsonCfg.home_page_data,
-            sectionOrder: jsonCfg.home_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.home_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.about_page_data) {
-          setAboutPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.about_page_data,
-            sectionOrder: jsonCfg.about_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.about_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.services_page_data) {
-          setServicesPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.services_page_data,
-            sectionOrder: jsonCfg.services_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.services_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.footer_data) {
-          setFooterData((prev) => ({ ...prev, ...jsonCfg.footer_data }));
-        }
-        if (jsonCfg.solutions_page_data) {
-          setSolutionsPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.solutions_page_data,
-            sectionOrder: jsonCfg.solutions_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.solutions_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.products_page_data) {
-          setProductsPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.products_page_data,
-            sectionOrder: jsonCfg.products_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.products_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.projects_page_data) {
-          setProjectsPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.projects_page_data,
-            sectionOrder: jsonCfg.projects_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.projects_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.gallery_page_data) {
-          setGalleryPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.gallery_page_data,
-            sectionOrder: jsonCfg.gallery_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.gallery_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.blog_page_data) {
-          setBlogPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.blog_page_data,
-            sectionOrder: jsonCfg.blog_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.blog_page_data.sectionVisibility },
-          }));
-        }
-        if (jsonCfg.contact_page_data) {
-          setContactPageData((prev) => ({
-            ...prev,
-            ...jsonCfg.contact_page_data,
-            sectionOrder: jsonCfg.contact_page_data.sectionOrder || prev.sectionOrder,
-            sectionVisibility: { ...prev.sectionVisibility, ...jsonCfg.contact_page_data.sectionVisibility },
-          }));
-        }
+        applyCloudSettingsRow(dbSettings);
       }
 
       // 3. Services
@@ -963,25 +973,62 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       console.warn("Supabase initial sync error:", err);
     }
-  }, []);
+  }, [applyCloudSettingsRow]);
 
   // Initial cloud fetch + Realtime subscription across all devices
   useEffect(() => {
     syncAllFromSupabase();
 
     if (isSupabaseConfigured) {
+      const settingsChannel = supabase
+        .channel("vrat_cms_global_settings_sync")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "settings", filter: "id=eq.global_config" },
+          (payload) => {
+            if (payload.new && Object.keys(payload.new).length > 0) {
+              applyCloudSettingsRow(payload.new);
+            }
+          }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setCloudSettingsSyncStatus("connected");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            setCloudSettingsSyncStatus("disconnected");
+          } else setCloudSettingsSyncStatus("connecting");
+        });
+
       const channel = supabase
         .channel("vrat_cms_live_sync")
-        .on("postgres_changes", { event: "*", schema: "public" }, () => {
-          syncAllFromSupabase();
+        .on("postgres_changes", { event: "*", schema: "public" }, (payload) => {
+          if (payload.table !== "settings") syncAllFromSupabase();
         })
         .subscribe();
 
       return () => {
+        supabase.removeChannel(settingsChannel);
         supabase.removeChannel(channel);
       };
     }
-  }, [syncAllFromSupabase]);
+  }, [syncAllFromSupabase, applyCloudSettingsRow]);
+
+  // Refresh the single shared settings row periodically in open admin panels.
+  // This also catches changes when Realtime is enabled but a table policy or
+  // publication setting prevents an event from arriving.
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible" && window.location.pathname.startsWith("/admin")) {
+        refreshCloudSettings();
+      }
+    };
+    const interval = window.setInterval(refreshWhenVisible, 15000);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [refreshCloudSettings]);
 
   // Activity logger
   const addLog = async (action: string, module: string, details: string) => {
@@ -2021,6 +2068,8 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
       value={{
         settings,
         updateSettings,
+        cloudSettingsSyncStatus,
+        lastCloudSettingsUpdate,
         services,
         addService,
         updateService,

@@ -23,19 +23,12 @@ import {
 } from "lucide-react";
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const location = useLocation();
   const { user, isAuthenticated } = useAuth();
   const { services, solutions, settings } = useCMS();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -81,29 +74,19 @@ export default function Navbar() {
 
       {/* Main Navbar */}
       <nav
-        className={`transition-all duration-300 ${
-          scrolled
-            ? "bg-white/98 backdrop-blur-md shadow-lg shadow-blue-900/8 border-b border-slate-200/80"
-            : "bg-slate-900/90 backdrop-blur-md border-b border-white/10"
-        }`}
+        className="bg-white/98 backdrop-blur-md border-b border-slate-200 shadow-lg shadow-blue-900/8"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-18">
+          <div className="flex items-center justify-between min-h-18">
             {/* Brand Logo */}
-            <Link to="/" className="flex items-center gap-3 group">
-              <img
-                src={settings.headerLogoUrl || settings.logoUrl || logoIcon}
-                alt="VRAT System Integrators Logo"
-                className="w-10 h-10 object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
-              />
-              <div className="leading-tight">
-                <div className={`font-bold text-base tracking-wide transition-colors ${scrolled ? "text-slate-900" : "text-white"}`}>
-                  VRAT
-                </div>
-                <div className={`text-[10px] tracking-widest uppercase font-semibold transition-colors ${scrolled ? "text-blue-600" : "text-blue-400"}`}>
-                  System Integrators
-                </div>
-              </div>
+            <Link to="/" className="flex h-18 items-center gap-3 group">
+              <span className="flex h-14 w-56 items-center justify-center overflow-hidden px-2 py-1 sm:h-16 sm:w-64">
+                <img
+                  src={settings.headerLogoUrl || settings.logoUrl || logoIcon}
+                  alt="VRAT System Integrators Logo"
+                  className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
+                />
+              </span>
             </Link>
 
             {/* Desktop Navigation Links */}
@@ -112,8 +95,8 @@ export default function Navbar() {
                 to="/"
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   isActive("/")
-                    ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                    : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                    ? "text-blue-600 bg-blue-50"
+                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                 }`}
               >
                 Home
@@ -122,8 +105,8 @@ export default function Navbar() {
                 to="/about"
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   isActive("/about")
-                    ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                    : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                    ? "text-blue-600 bg-blue-50"
+                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                 }`}
               >
                 About Us
@@ -139,8 +122,8 @@ export default function Navbar() {
                   to="/services"
                   className={`flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                     location.pathname.startsWith("/services")
-                      ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                      : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                      ? "text-blue-600 bg-blue-50"
+                      : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                   }`}
                 >
                   Services
@@ -180,8 +163,8 @@ export default function Navbar() {
                   to="/solutions"
                   className={`flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                     location.pathname.startsWith("/solutions") || location.pathname.startsWith("/industries")
-                      ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                      : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                      ? "text-blue-600 bg-blue-50"
+                      : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                   }`}
                 >
                   Solutions
@@ -215,8 +198,8 @@ export default function Navbar() {
                 to="/products"
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   isActive("/products")
-                    ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                    : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                    ? "text-blue-600 bg-blue-50"
+                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                 }`}
               >
                 Products
@@ -225,8 +208,8 @@ export default function Navbar() {
                 to="/projects"
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   isActive("/projects")
-                    ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                    : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                    ? "text-blue-600 bg-blue-50"
+                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                 }`}
               >
                 Projects
@@ -235,8 +218,8 @@ export default function Navbar() {
                 to="/gallery"
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   isActive("/gallery")
-                    ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                    : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                    ? "text-blue-600 bg-blue-50"
+                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                 }`}
               >
                 Gallery
@@ -245,8 +228,8 @@ export default function Navbar() {
                 to="/blog"
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   isActive("/blog")
-                    ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                    : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                    ? "text-blue-600 bg-blue-50"
+                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                 }`}
               >
                 Blog
@@ -255,8 +238,8 @@ export default function Navbar() {
                 to="/contact"
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   isActive("/contact")
-                    ? scrolled ? "text-blue-600 bg-blue-50" : "text-white bg-white/15"
-                    : scrolled ? "text-slate-700 hover:text-blue-600 hover:bg-blue-50" : "text-slate-200 hover:text-white hover:bg-white/10"
+                    ? "text-blue-600 bg-blue-50"
+                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50"
                 }`}
               >
                 Contact
@@ -284,7 +267,7 @@ export default function Navbar() {
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className={`p-2 rounded-xl transition ${
-                  scrolled ? "text-slate-700 hover:bg-slate-100" : "text-white hover:bg-white/10"
+                  "text-slate-700 hover:bg-slate-100"
                 }`}
                 aria-label="Toggle menu"
               >
