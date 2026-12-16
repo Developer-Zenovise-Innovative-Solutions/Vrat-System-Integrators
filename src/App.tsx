@@ -7,10 +7,6 @@ import { ToastProvider } from "./context/ToastContext";
 // Components
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import UnderDevelopment from "./components/UnderDevelopment";
-
-// Set to false to disable the site-wide Under Development lock
-const UNDER_DEVELOPMENT = true;
 
 // Public Pages
 import Home from "./pages/Home";
@@ -115,10 +111,6 @@ function PublicLayout() {
 }
 
 export default function App() {
-  if (UNDER_DEVELOPMENT) {
-    return <UnderDevelopment />;
-  }
-
   return (
     <AuthProvider>
       <CMSProvider>
